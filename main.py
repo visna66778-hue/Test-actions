@@ -1,7 +1,7 @@
 """Простое API для получения текущего времени сервера."""
 
 import os
-from datetime import datetime
+from datetime import date, datetime
 
 import uvicorn
 from dotenv import load_dotenv
@@ -34,6 +34,17 @@ async def get_current_time():
         "timestamp": current_time.timestamp(),
         "formatted_time": current_time.strftime("%Y-%m-%d %H:%M:%S"),
         "timezone": str(current_time.astimezone().tzinfo),
+    }
+
+
+@app.get("/date")
+async def get_current_date():
+    """Возвращает текущую дату сервера в формате ISO 8601."""
+    current_date = date.today()
+    return {
+        "current_date": current_date.isoformat(),
+        "formatted_date": current_date.strftime("%Y-%m-%d"),
+        "weekday": current_date.strftime("%A"),
     }
 
 
