@@ -1,0 +1,32 @@
+name: Build and Deploy
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Deploy to VPS via SSH
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          script: |
+            mkdir -p ~/time-server
+            cd ~/time-server
+            if [ -d ".git" ]; then
+              git pull origin main
+            else
+              git clone https://github.com/visna66778-hue/Test-actions.git .
+            fi
+            docker stop time-server || true
+            docker rm time-server || true
+            docker build -t time-server .
+            docker run -d --name time-server --restart unless-stopped -p 8000:8000 time-server
